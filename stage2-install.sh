@@ -248,6 +248,7 @@ fi
 
 if [[ $GUI_SELECT = "3" ]]
 then
+    rm -rf /root/.bash_profile
     printf '%s\n' '#!/bin/bash' '' 'echo ""' 'echo -e "Welcome to \e[96mArchPOWER PS3 Linux\e[0m, $(whoami)!"' 'echo ""' 'echo -e "System load:\e[32m $(cat /proc/loadavg | cut -d" " -f1-3)\e[0m"' 'echo -e "IP address:\e[32m $(ip -4 -o addr show scope global | awk '\''{print $4}'\'' | cut -d/ -f1 | head -1 || echo "Not connected")\e[0m"' 'echo -e "Free system storage:\e[32m $(df -h / | awk '\''NR==2 {print $4}'\'')\e[0m"' 'echo ""' > /etc/profile.d/bash_profile.sh
 fi
 
