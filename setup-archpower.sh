@@ -229,7 +229,8 @@ install() {
         sleep 2;
 
         sed -i 's/^SigLevel\s*=\s*Required DatabaseOptional$/SigLevel    = Never/' /etc/pacman.conf # Disable GPG Check in Pacman as root key is invalid
-        sudo sed -i '/^\[options\]/a DisableSandboxFilesystem' /etc/pacman.conf # Fix sandbox bug
+        sudo sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf # Fix sandbox bug
+        
         pacman-key --recv-keys D201F92AE42528456537C3F9B96775F34689694C
         echo 'D201F92AE42528456537C3F9B96775F34689694C:4:' >>/usr/share/pacman/keyrings/archpower-trusted
         pacman-key --populate archpower
@@ -256,11 +257,6 @@ install() {
         sleep 1;
         #printf '[main]\ndhcp=dhclient\n' > /mnt/etc/NetworkManager/conf.d/dhcp-client.conf # Autoconfigure network on boot
         
-        echo " "
-        echo "Disabling GPG check in Pacman (needed for ArchPOWER repo)"
-        echo " "
-
-        #sed -i 's/^SigLevel\s*=\s*Required DatabaseOptional$/SigLevel    = Never/' /etc/pacman.conf # Disable GPG Check in Pacman as root key is invalid
 
         echo " "
         echo "Configuring and installing system-manager service"
@@ -325,7 +321,7 @@ menu () {
     echo " "
     echo "###################################################"
     echo -e "\e[96mArchPOWER\e[0m PS3 Linux Installer by ajww, gypsy & vmo64"
-    echo "Version 0.4 - 24.02.2026."
+    echo "Version 0.5 - 28.05.2026."
     echo "###################################################"
     sleep 1;
     echo " "
