@@ -2,11 +2,15 @@
 Automatic installer script for the ArchPOWER Linux Distro on the PS3.
 
 ## How to use?
-1. You can boot straight off of the [ISO](http://ps3.christianresearchservice.com/archpower/dl/ARCH_202509.iso) modified to include this script (and it updates itself!).
+1. You can boot straight off of the ISO modified to include this script.
 2. You can use this script directly by running: <br>
 ``curl -o https://raw.githubusercontent.com/vmo64/archpower-linux-installer-ps3/main/setup-archpower.sh && bash setup-archpower.sh`` (GitHub Direct) <br>
 or <br>
 ``curl -o http://ps3.christianresearchservice.com/archpower/dl/setup-archpower.sh && bash setup-archpower.sh`` (Mirror) <br>
+
+## ISO Downloads
+- Mirror 1 (NextCloud): [archpower-autoinstall-2026.05.28-ppc64.iso](https://cloud.sphereconsoles.com/index.php/s/NWjBnznBTwRybET)
+- Mirror 2 (Direct): [archpower-autoinstall-2026.05.28-ppc64.iso](https://ps3.christianresearchservice.com/archpower/dl/archpower-autoinstall-2026.05.28-ppc64.iso)
 
 ## What can it do?
 I made this tool to make installing this modern distro as painless as possible for the average user.
