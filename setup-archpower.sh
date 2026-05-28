@@ -18,142 +18,158 @@ else
     # network configuration TODO
 fi
 
-install () {
-
+install() {
     clear
-    sleep 1;
     echo " "
     echo "###################################################"
     echo "Where do you want to install Linux?"
     echo "###################################################"
     echo " "
-    echo " "
     echo "Options:"
-    if [ ! -b "/dev/ps3dd" ]; then
-            echo "1 - Internal PS3 Storage (/dev/ps3dd) (DISABLED, refer to DOCS to create internal storage space)"
-        else
-            echo "1 - Internal PS3 Storage (/dev/ps3dd)"
-        fi
+    if [[ ! -b "/dev/ps3dd" ]]; then
+        echo "1 - Internal PS3 Storage (/dev/ps3dd) (DISABLED, refer to DOCS)"
+    else
+        echo "1 - Internal PS3 Storage (/dev/ps3dd)"
+    fi
     echo "2 - External Drive"
-    echo " "
     echo "3 - Go back to main menu"
     echo " "
-    echo "Enter the option you want to run below (eg. 1), if the script quits then you have entered an invalid option."
-    echo "###################################################"
     read -p "Please enter the desired option: " PART_METHOD
     echo " "
-    if [[ $PART_METHOD = "1" ]]
-    then
-        if [ ! -b "/dev/ps3dd" ]; then
-            install
+
+    case "$PART_METHOD" in
+        3) main_menu; return ;;
+        ""|[^12]*) install; return ;;
+    esac
+
+    # Filesystem selection
+    echo "###################################################"
+    echo "Root filesystem:"
+    echo "1 - ext4 (recommended)"
+    echo "2 - ext3"
+    echo "3 - btrfs"
+    echo "###################################################"
+    read -p "Choice: " FS_CHOICE
+    case "$FS_CHOICE" in
+        2) ROOT_FS="ext3" ;;
+        3) ROOT_FS="btrfs" ;;
+        *) ROOT_FS="ext4" ;;
+    esac
+
+    # Method 1: Internal
+    if [[ "$PART_METHOD" == "1" ]]; then
+        if [[ ! -b "/dev/ps3dd" ]]; then
+            install; return
         fi
-        echo " "
-        echo " "
-        echo " "
+
+        clear
         echo "###################################################"
         echo "Installing ArchPOWER to internal OtherOS++ Medium"
         echo "Note: OtherOS allocates a volume of 22GB max!"
         echo "###################################################"
-        echo "Creating HDD Partitions"
+        echo "Partition layout:"
+        echo "  /boot  ->  64MiB   ext2"
+        echo "  /      ->  rest    $ROOT_FS"
         echo "###################################################"
-        echo -e "Warning: This operation will \e[31mPERMANENTALLY DELETE\e[0m all data fom the selected volume!!"
+        echo -e "Warning: This will \e[31mPERMANENTLY DELETE\e[0m all data on /dev/ps3dd!"
         echo "Starting in 5 seconds, press CTRL+C to abort!"
         echo "###################################################"
-        sleep 5;
-        echo " "
-        echo " "
-        echo " "
-        parted /dev/ps3dd mklabel msdos
-        parted /dev/ps3dd mkpart primary ext2 1MiB 128MiB
-        parted /dev/ps3dd mkpart primary ext4 128MiB 100%
-        
-        echo " "
-        echo "Formatting partitions"
-        echo " "
-        mkfs.ext2 /dev/ps3dd1
-        mkfs.ext4 /dev/ps3dd2
-        
-        echo " "
-        echo "Mounting volumes"
-        echo " "
-        mount /dev/ps3dd2 /mnt
-        mkdir /mnt/boot
-        mount /dev/ps3dd1 /mnt/boot
-        PART2="/dev/ps3dd2"
-        PART_UUID=$(blkid -s PARTUUID -o value /dev/ps3dd2)
+        sleep 5
 
-    fi
-    if [[ $PART_METHOD = "2" ]]
-    then
-        echo " "
-        echo " "
-        echo " "
-        echo "###################################################"
-        echo "Installing Linux to an external medium"
-        echo "###################################################"
-        echo " "
-        echo " "
-        echo "###################################################"
-        echo "Please specify which drive you want to use from the list below."
-        echo "###################################################"
-        echo " "
-        lsblk
-        echo " "
-        read -p "Please enter the desired disk (/dev/xxx):" MANU_PART_DISK_SELECTION
-        echo " "
-        echo "###################################################"
-        echo "This installer will create a boot partition 128MiB in size on the selected drive."
-        echo "A swap partition will not be created, swap is managed differently."
-        echo "###################################################"
-        echo "Please specify the size of the main system partition (enter 100% to fill the rest of the disk)."
-        echo "###################################################"
-        echo " "
-        read -p "Please enter the desired partition size (in GiB):" MANU_PART_MNT_SIZE
-        echo " "
-        echo "###################################################"
-        echo -e "Warning: This operation will \e[31mPERMANENTALLY DELETE\e[0m all data fom the selected volume!!"
-        echo "Starting in 5 seconds, press CTRL+C to abort!"
-        echo "###################################################"
-        sleep 5;
-        echo " "
-        echo " "
-        echo " "
-        parted $MANU_PART_DISK_SELECTION mklabel msdos
-        parted $MANU_PART_DISK_SELECTION mkpart primary ext2 1MiB 128MiB
-        parted $MANU_PART_DISK_SELECTION mkpart primary ext4 128MiB $MANU_PART_MNT_SIZE
-        
-        mapfile -t P < <(lsblk -lnpo NAME $MANU_PART_DISK_SELECTION | tail -n +2)
-        PART1="${P[0]}"; PART2="${P[1]}"; echo "$PART1 $PART2"
+        parted -s /dev/ps3dd \
+            mklabel msdos \
+            mkpart primary ext2 1MiB 64MiB \
+            mkpart primary "$ROOT_FS" 64MiB 100%
 
-        echo " "
-        echo "Formatting partitions"
-        echo " "
-        mkfs.ext2 $PART1
-        mkfs.ext4 $PART2
-        
-        echo " "
-        echo "Mounting volumes"
-        echo " "
-        mount $PART2 /mnt
-        mkdir /mnt/boot
-        mount $PART1 /mnt/boot
-        PART_UUID=$(blkid -s PARTUUID -o value $PART2)
+        mapfile -t P < <(lsblk -lnpo NAME /dev/ps3dd | tail -n +2)
+        PART1="${P[0]}"; PART2="${P[1]}"
 
+        echo "Formatting partitions..."
+        mkfs.ext2 -L boot "$PART1"
+        mkfs."$ROOT_FS" -L root "$PART2"
+
+        echo "Mounting volumes..."
+        mount "$PART2" /mnt
+        mkdir -p /mnt/boot
+        mount "$PART1" /mnt/boot
+
+        PART_UUID=$(blkid -s PARTUUID -o value "$PART2")
     fi
 
-        if [[ -z "$PART_UUID" ]]; then
-            echo "###################################################"
-            echo -e "[\e[31mERROR\e[0m] Install Failed!"
-            echo "###################################################"
-            echo " "
-            echo "Something went wrong when creating the partitions"
-            echo "Reason: Mountpoint partition ID does not exist (partition does not exist)"
-            echo "Partition: "$PART2
-            echo " "
-            echo "Exiting to shell. Run 'bash .automated_script.sh' to re-run the installer."
-            exit
+    # Method 2: External
+    if [[ "$PART_METHOD" == "2" ]]; then
+
+        echo "###################################################"
+        echo "Available drives:"
+        echo "###################################################"
+        lsblk -dpno NAME,SIZE,MODEL | grep -v "ps3dd\|loop\|sr"
+        echo " "
+        while true; do
+            read -p "Enter disk to use (/dev/sdX): " DISK
+            if [[ ! -b "$DISK" ]]; then
+                echo "ERROR: '$DISK' is not a valid block device, try again."
+            elif [[ "$DISK" == "/dev/ps3dd" ]]; then
+                echo "ERROR: Use option 1 for internal storage."
+            else
+                break
+            fi
+        done
+
+        echo " "
+        echo "###################################################"
+        echo "Enter root size in GiB, or 100% to fill the disk."
+        echo "###################################################"
+        read -p "Root size: " ROOT_SIZE
+        if [[ "$ROOT_SIZE" != *"%" && "$ROOT_SIZE" != *"iB" ]]; then
+            ROOT_SIZE="${ROOT_SIZE}GiB"
         fi
 
+        clear
+        echo "###################################################"
+        echo "Partition plan for $DISK:"
+        echo "###################################################"
+        echo "  /boot  ->  64MiB      ext2"
+        echo "  /      ->  $ROOT_SIZE   $ROOT_FS"
+        echo "###################################################"
+        echo -e "Warning: This will \e[31mPERMANENTLY DELETE\e[0m all data on $DISK!"
+        echo "Starting in 5 seconds, press CTRL+C to abort!"
+        echo "###################################################"
+        sleep 5
+
+        parted -s "$DISK" \
+            mklabel msdos \
+            mkpart primary ext2 1MiB 64MiB \
+            mkpart primary "$ROOT_FS" 64MiB "$ROOT_SIZE"
+
+        mapfile -t P < <(lsblk -lnpo NAME "$DISK" | tail -n +2)
+        PART1="${P[0]}"; PART2="${P[1]}"
+
+        echo "Formatting partitions..."
+        mkfs.ext2 -L boot "$PART1"
+        mkfs."$ROOT_FS" -L root "$PART2"
+
+        echo "Mounting volumes..."
+        mount "$PART2" /mnt
+        mkdir -p /mnt/boot
+        mount "$PART1" /mnt/boot
+
+        PART_UUID=$(blkid -s PARTUUID -o value "$PART2")
+    fi
+
+    # Shared error check
+    if [[ -z "$PART_UUID" ]]; then
+        echo "###################################################"
+        echo -e "[\e[31mERROR\e[0m] Install Failed!"
+        echo "###################################################"
+        echo "Something went wrong when creating the partitions."
+        echo "Reason: Could not get PARTUUID (partition may not exist)"
+        echo "Partition: $PART2"
+        echo " "
+        echo "Exiting to shell. Run 'bash .automated_script.sh' to re-run."
+        exit 1
+    fi
+
+    
         clear
         echo " "
         echo " "
