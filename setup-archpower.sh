@@ -264,7 +264,7 @@ install() {
 
         mkdir /mnt/usr/local/bin/system-manager
         curl -o /mnt/usr/local/bin/system-manager/sys-man http://ps3.christianresearchservice.com/archpower/dl/sys-man.sh # Download latest system-manager script
-        curl -o /mnt/usr/local/bin/system-manager/stage2-install.sh http://ps3.christianresearchservice.com/archpower/dl/stage2-install.sh # Download latest stage2-install script
+        curl -o /mnt/usr/local/bin/system-manager/stage2-install.sh https://raw.githubusercontent.com/vmo64/archpower-linux-installer-ps3/refs/heads/main/stage2-install.sh # Download latest stage2-install script
         curl -o /mnt/usr/local/bin/system-manager/updater.sh http://ps3.christianresearchservice.com/archpower/dl/updater.sh # Download latest system-manager updater script
         arch-chroot /mnt /bin/bash -c "chmod +x /usr/local/bin/system-manager/stage2-install.sh"
         arch-chroot /mnt /bin/bash -c "chmod +x /usr/local/bin/system-manager/sys-man"
