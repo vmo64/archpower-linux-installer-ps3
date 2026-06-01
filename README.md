@@ -1,7 +1,7 @@
 # ArchPOWER Linux PS3 AutoInstaller
 
 <a href="https://github.com/vmo64/archpower-linux-installer-ps3/releases/tag/0.5">
-    <img src="https://img.shields.io/badge/latest%20release-0.5-cyan.svg" /></a>
+    <img src="https://img.shields.io/badge/Latest%20ISO-05.2025.-cyan.svg" /></a>
     
 Automatic installer script for the ArchPOWER Linux Distro on the PS3.
 
@@ -19,8 +19,9 @@ or <br>
 ``curl -o http://ps3.christianresearchservice.com/archpower/dl/setup-archpower.sh && bash setup-archpower.sh`` (Mirror) <br>
 
 ## ISO Downloads
-- Mirror 1 (NextCloud): [archpower-autoinstall-2026.05.28-ppc64.iso](https://cloud.sphereconsoles.com/index.php/s/NWjBnznBTwRybET)
-- Mirror 2 (Direct): [archpower-autoinstall-2026.05.28-ppc64.iso](https://ps3.christianresearchservice.com/archpower/dl/archpower-autoinstall-2026.05.28-ppc64.iso)
+- Mirror 1 (GitHub Releases): [archpower-autoinstall-2026.05.28-ppc64.iso](https://github.com/vmo64/archpower-linux-installer-ps3/releases/download/0.5/archpower-autoinstall-2026.05.28-ppc64.iso)
+- Mirror 2 (NextCloud): [archpower-autoinstall-2026.05.28-ppc64.iso](https://cloud.sphereconsoles.com/index.php/s/NWjBnznBTwRybET)
+- Mirror 3 (Direct): [archpower-autoinstall-2026.05.28-ppc64.iso](https://ps3.christianresearchservice.com/archpower/dl/archpower-autoinstall-2026.05.28-ppc64.iso)
 
 # Requirements
 - To use this script, you currently must have a LAN interface connected to the console, WiFi support will be added in future updates.
