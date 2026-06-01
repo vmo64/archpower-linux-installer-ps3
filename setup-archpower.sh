@@ -150,7 +150,11 @@ install() {
 
         echo "Formatting partitions..."
         mkfs.ext2 -L boot "$PART1"
-        mkfs."$ROOT_FS" -L root "$PART2"
+        if [[ "$ROOT_FS" == "btrfs" ]]; then # mkfs.btrfs requires -f flag to reformat an existing partition, mkfs.extX doesn't require nor support said flag
+            mkfs."$ROOT_FS" -f "$PART2"
+        else
+            mkfs."$ROOT_FS" -L root "$PART2"
+        fi
 
         echo "Mounting volumes..."
         mount "$PART2" /mnt
@@ -202,10 +206,16 @@ install() {
         echo "Creating SWAP Space (512MiB)"
         echo " "
 
-        dd if=/dev/zero of=/mnt/swapfile bs=1M count=512
-        chmod 0600 /mnt/swapfile
-        mkswap /mnt/swapfile
-        swapon -p 10 /mnt/swapfile
+        if [[ "$ROOT_FS" == "btrfs" ]]; then # Classic swap doesn't want to mount with BTRFS, using PS3VRAM instead
+            mkswap /dev/ps3vram
+            swapon /dev/ps3vram
+        else
+            dd if=/dev/zero of=/mnt/swapfile bs=1M count=512
+            chmod 0600 /mnt/swapfile
+            mkswap /mnt/swapfile
+            swapon -p 10 /mnt/swapfile
+        fi
+
         sleep 1;
 
         clear
@@ -293,6 +303,10 @@ install() {
         echo " "
         
         arch-chroot /mnt sh -c "echo -e '/usr/local/bin/system-manager/stage2-install.sh' > /root/.bash_profile" # Add the stage2 installer to autorun
+
+        if [[ "$ROOT_FS" == "btrfs" ]]; then # unmount ps3vram swap if btrfs is used
+            swapoff /dev/ps3vram
+        fi
 
         echo " "
         echo " "
