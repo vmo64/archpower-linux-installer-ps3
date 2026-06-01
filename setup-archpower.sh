@@ -86,7 +86,11 @@ install() {
 
         echo "Formatting partitions..."
         mkfs.ext2 -L boot "$PART1"
-        mkfs."$ROOT_FS" -L root "$PART2"
+        if [[ "$ROOT_FS" == "btrfs" ]]; then # mkfs.btrfs requires -f flag to reformat an existing partition, mkfs.extX doesn't require nor support said flag
+            mkfs."$ROOT_FS" -f "$PART2"
+        else
+            mkfs."$ROOT_FS" -L root "$PART2"
+        fi
 
         echo "Mounting volumes..."
         mount "$PART2" /mnt
