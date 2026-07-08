@@ -291,7 +291,7 @@ install() {
         echo "Setting up user accounts"
         echo " "
         
-        arch-chroot /mnt /bin/bash -c "useradd -m -G wheel -s /bin/bash $USER_NAME"
+        arch-chroot /mnt /bin/bash -c "useradd -m -G wheel,video,input -s /bin/bash $USER_NAME"
         arch-chroot /mnt /bin/bash -c "sed -i 's/^#\s*PermitRootLogin\s\+prohibit-password\s*$/PermitRootLogin yes/;s/^#\s*PermitRootLogin\s\+without-password\s*$/PermitRootLogin yes/' /etc/ssh/sshd_config" # Enable root user login via SSH
         arch-chroot /mnt sh -c "mkdir -p /etc/systemd/system/getty@tty1.service.d && echo -e '[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin root --noclear %I $TERM' | tee /etc/systemd/system/getty@tty1.service.d/override.conf > /dev/null" # Enable autologin for first time
         arch-chroot /mnt sh -c "echo $USER_NAME':'$USER_ROOT_PASS | chpasswd" # Change ROOT user password
